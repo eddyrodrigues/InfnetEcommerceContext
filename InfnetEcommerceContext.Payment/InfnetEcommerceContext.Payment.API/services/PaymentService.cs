@@ -8,9 +8,9 @@ namespace InfnetEcommerceContext.Notification.API.services
 {
     public class PaymentService
     {
-        private readonly PaymentRepository _paymentRepository;
+        private readonly IPaymentRepository _paymentRepository;
 
-        public PaymentService(PaymentRepository paymentRepository, IBus bus)
+        public PaymentService(IPaymentRepository paymentRepository, IBus bus)
         {
             _paymentRepository = paymentRepository;
             Bus = bus;

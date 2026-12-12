@@ -13,13 +13,13 @@ namespace InfnetEcommerceContext.Cart.API.Controllers
     [ApiController]
     public class CartController : ControllerBase
     {
-        private readonly ICartRepository cartRepository;
+        private readonly ICartWriter cartWriter;
         private readonly CartService cartService;
         private readonly CheckoutService checkoutService;
 
-        public CartController(ICartRepository cartRepository, CartService cartService, CheckoutService checkoutService)
+        public CartController(ICartWriter cartWriter, CartService cartService, CheckoutService checkoutService)
         {
-            this.cartRepository = cartRepository;
+            this.cartWriter = cartWriter;
             this.cartService = cartService;
             this.checkoutService = checkoutService;
         }
@@ -68,7 +68,7 @@ namespace InfnetEcommerceContext.Cart.API.Controllers
             var cartEntity = new CartEntity();
             cartEntity.UserId = value.UserId;
 
-            cartRepository.Add(cartEntity);
+            cartWriter.Add(cartEntity);
             return Ok(cartEntity);
         }
 
@@ -115,9 +115,15 @@ namespace InfnetEcommerceContext.Cart.API.Controllers
         }
 
         [HttpPost("confirm-checkout")]
-        public IActionResult ConfirmCheckout(Guid userId)
+        public async Task<IActionResult> ConfirmCheckout(Guid userId, CancellationToken cancellationToken)
         {
-            checkoutService.ConfirmCheckout(userId);
+            var accepted = await checkoutService.ConfirmCheckoutAsync(userId, cancellationToken);
+
+            if (!accepted)
+            {
+                return Problem(statusCode: StatusCodes.Status502BadGateway,
+                    title: "O serviço de pagamento não aceitou o checkout.");
+            }
 
             return Ok();
         }

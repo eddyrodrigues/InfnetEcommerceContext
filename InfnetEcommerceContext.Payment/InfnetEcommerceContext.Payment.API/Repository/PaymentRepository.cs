@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace InfnetEcommerceContext.Payment.API.Repository
 {
-    public class PaymentRepository
+    public class PaymentRepository : IPaymentRepository
     {
         private readonly PaymentContext _context;
 

@@ -50,14 +50,31 @@ namespace InfnetEcommerceContext.Cart.API.Repository.Repositories
         }
     }
 
-    public interface ICartRepository
+    /// <summary>
+    /// Papel de leitura do carrinho (ISP). Clientes que só consultam dependem só disto.
+    /// </summary>
+    public interface ICartReader
+    {
+        List<CartEntity> GetAll();
+        CartEntity GetById(Guid cartId);
+        CartEntity GetByUserId(Guid userId);
+    }
+
+    /// <summary>
+    /// Papel de escrita do carrinho (ISP). O CartController, por exemplo, só cria carrinhos.
+    /// </summary>
+    public interface ICartWriter
     {
         void Add(CartEntity cart);
-        void Delete(CartEntity cart);
-        List<CartEntity> GetAll();
-        CartEntity GetById(Guid userId);
-        CartEntity GetByUserId(Guid userId);
         void Update(CartEntity cart);
+        void Delete(CartEntity cart);
         Task CommitAsync();
+    }
+
+    /// <summary>
+    /// Mantida por compatibilidade para quem usa os dois papéis (como o CartService).
+    /// </summary>
+    public interface ICartRepository : ICartReader, ICartWriter
+    {
     }
 }
