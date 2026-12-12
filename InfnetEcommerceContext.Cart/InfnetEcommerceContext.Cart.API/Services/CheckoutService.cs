@@ -1,28 +1,19 @@
-﻿using System.Text.Json;
+﻿using InfnetEcommerceContext.Cart.API.Services.Payments;
 
 namespace InfnetEcommerceContext.Cart.API.Services
 {
     public class CheckoutService
     {
-        public CheckoutService()
+        private readonly IPaymentGateway _paymentGateway;
+
+        public CheckoutService(IPaymentGateway paymentGateway)
         {
-            
+            _paymentGateway = paymentGateway;
         }
 
-        public void ConfirmCheckout(Guid userId)
+        public Task<bool> ConfirmCheckoutAsync(Guid userId, CancellationToken cancellationToken = default)
         {
-            HttpClient client = new HttpClient();
-            client.BaseAddress = new Uri("http://localhost:5026");
-
-            var reqCreatePayment = new
-            {
-                UserId = userId,
-            };
-
-            var reqBody = new StringContent(JsonSerializer.Serialize(reqCreatePayment), System.Text.Encoding.UTF8, "application/json");
-            
-            client.PostAsync("/Payment", reqBody);
+            return _paymentGateway.RequestPaymentAsync(userId, cancellationToken);
         }
-
     }
 }
