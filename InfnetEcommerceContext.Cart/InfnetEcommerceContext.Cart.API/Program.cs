@@ -29,11 +29,11 @@ builder.Services.AddDbContext<CartContext>(c =>
     c.UseInMemoryDatabase("carts");
 });
 
-// ISP: uma implementação, vários papéis. Todos resolvem a mesma instância por escopo.
-builder.Services.AddScoped<CartRepository>();
-builder.Services.AddScoped<ICartRepository>(sp => sp.GetRequiredService<CartRepository>());
-builder.Services.AddScoped<ICartReader>(sp => sp.GetRequiredService<CartRepository>());
-builder.Services.AddScoped<ICartWriter>(sp => sp.GetRequiredService<CartRepository>());
+// ISP: uma implementação, vários papéis. Cada papel recebe sua própria instância,
+// mas todas compartilham o mesmo CartContext do escopo, já que CartRepository não guarda estado próprio.
+builder.Services.AddScoped<ICartRepository, CartRepository>();
+builder.Services.AddScoped<ICartReader, CartRepository>();
+builder.Services.AddScoped<ICartWriter, CartRepository>();
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<CartService>();
 builder.Services.AddScoped<CheckoutService>();
